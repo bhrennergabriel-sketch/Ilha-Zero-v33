@@ -1,0 +1,51 @@
+ILHA ZERO v33 - COMO COLOCAR NO GITHUB PAGES
+
+1) No GitHub, crie um repositório (público) e envie estes 3 arquivos para a raiz:
+   index.html, config.js, version.json
+2) Settings > Pages > Branch: main, pasta / (root) > Save.
+   O jogo abre em https://SEUUSUARIO.github.io/NOME-DO-REPO/
+3) Firebase (console.firebase.google.com): crie o projeto, ative Authentication > Google
+   e o Firestore (cole as regras abaixo). Em Authentication > Settings > Domínios
+   autorizados, adicione SEUUSUARIO.github.io  (só isso, sem https:// e sem o nome do repo)
+4) Preencha o config.js com apiKey, projectId e appId (o authDomain é opcional).
+   ATENÇÃO: depois de preencher, NÃO substitua o config.js por um vazio ao atualizar o jogo.
+5) Abra o link e entre você primeiro: seu ID será 1000000 (administrador).
+
+NOVA VERSÃO: troque o index.html no GitHub e mude o número no version.json (ex.: "v33").
+Quem estiver jogando vê o aviso "Nova versão, toque para atualizar".
+O progresso é guardado no aparelho e na nuvem, então não se perde ao atualizar.
+
+SE O LOGIN DO GOOGLE NÃO FUNCIONAR (v33 mostra o motivo numa tela, em Perfil > Entrar com Google):
+ - "config.js está vazio": preencha apiKey/projectId/appId e dê Commit. Espere 1 minuto.
+ - "Domínio não autorizado": Firebase > Authentication > Settings > Domínios autorizados.
+ - "Operação não permitida": Authentication > Sign-in method > Google > Ativar.
+ - "Firestore bloqueou": Firestore Database > Regras > cole as regras abaixo > Publicar.
+ - "Criar o Firestore": Firestore Database > Criar banco de dados.
+ - Abra o jogo no Chrome/Safari (o Google bloqueia login dentro do Instagram/WhatsApp).
+
+REGRAS DO FIRESTORE (Firestore Database > Regras):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && getAfter(/databases/$(database)/documents/meta/counter).data.n == request.resource.data.gid;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.gid == resource.data.gid;
+    }
+    match /meta/counter {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.n == 1000000;
+      allow update: if request.auth != null && request.resource.data.n == resource.data.n + 1;
+    }
+  }
+}
+
+NOVIDADES DA v33
+ - Armas de contato (katana, facão, panela, frigideira, tábua) ficam no slot que era do SOCO.
+   Os 2 slots de arma continuam só para armas de fogo. Sem arma de contato = soco.
+ - No mapa, seu amigo de time aparece com o número dele (1 = líder, amarelo). O seu número
+   aparece ao lado da sua seta. No mapa grande aparece também o nome.
+ - Ao entrar no lobby junto com o amigo, os dois fazem a animação de entrada e os dois veem as duas.
+ - Login do Google: mostra na tela o que está errado e deduz o authDomain sozinho.
